@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Lili Garland — Photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+/* =====================================================================
+   THEME
+   ===================================================================== */
+:root{
+  --yellow:#f4f06b;
+  --red:#e5262b;
+  --ph:#2b2b2b;
+  --ph-line:#3c3c3c;
+  --display:'Chakra Petch', system-ui, sans-serif;
+  --pixel:'Silkscreen', monospace;
+  --body:'Space Grotesk', system-ui, sans-serif;
+
+  /* camera chrome sizes (landscape) */
+  --gap: min(2vmin, 16px);
+  --top-h: clamp(44px, 9vh, 90px);
+  --dial: min(13vw, 28vh);
+  --btn: calc(var(--dial) * .36);
+  --ctrl: calc(var(--dial) + 5vmin);
+  --knob: clamp(10px, 2.6vmin, 22px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%; overflow:hidden}
+body{
+  background:#e9e9e9;
+  font-family:var(--body);
+  color:#fff;
+  height:100dvh;
+  padding:calc(var(--gap) + var(--knob)) var(--gap) var(--gap);
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* =====================================================================
+   THE CAMERA — fills the whole viewport
+   ===================================================================== */
+.camera{
+  position:relative;
+  height:100%; width:100%;
+  display:grid;
+  grid-template-columns: 1fr var(--ctrl);
+  grid-template-rows: var(--top-h) 1fr;
+  grid-template-areas: "top top" "lcd ctrl";
+  gap: 0 2.4vmin;
+  padding: 0 3.4vmin 3vmin 3.4vmin;
+  border-radius: clamp(16px, 4vmin, 46px);
+  /* leatherette texture + body shading */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(140% 100% at 50% 0%, #3a3a3a 0%, #222 50%, #151515 100%);
+  box-shadow:
+    inset 0 3px 0 #6a6a6a,
+    inset 0 -10px 26px #000,
+    inset 6px 0 14px #0007,
+    inset -6px 0 14px #0007,
+    0 24px 50px #0006, 0 4px 10px #0004;
+}
+/* silver top plate */
+.camera::before{
+  content:''; position:absolute; left:0; right:0; top:0; height:var(--top-h);
+  border-radius: clamp(16px, 4vmin, 46px) clamp(16px, 4vmin, 46px) 0 0;
+  background:
+    repeating-linear-gradient(90deg, #ffffff06 0 1px, transparent 1px 3px),
+    linear-gradient(#8d8d8d 0%, #5c5c5c 10%, #2e2e2e 60%, #222 100%);
+  box-shadow: inset 0 2px 0 #b5b5b5, 0 2px 0 #0008;
+  pointer-events:none;
+}
+/* rubber thumb grip on the right */
+.camera::after{
+  content:''; position:absolute; right:0; top:calc(var(--top-h) + 3vmin); bottom:5%;
+  width:2.2vmin; border-radius:6px 0 0 6px;
+  background:repeating-linear-gradient(0deg,#121212 0 2px,#262626 2px 4px);
+  box-shadow: inset 2px 0 3px #000;
+}
+/* strap lugs */
+.lug{
+  position:absolute; top:calc(var(--top-h) * .55); width:2.2vmin; height:5vmin;
+  background:linear-gradient(90deg,#9a9a9a,#e6e6e6 45%,#7d7d7d);
+  border-radius:3px; box-shadow:0 1px 2px #000a;
+}
+.lug::after{content:''; position:absolute; inset:28% 30%; background:#111; border-radius:2px}
+.lug.l{left:-1.1vmin} .lug.r{right:-1.1vmin}
+
+/* ---- top plate contents ---- */
+.top{
+  grid-area:top; position:relative; z-index:1;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.brand{
+  font:700 clamp(13px, 3vmin, 28px) var(--display);
+  letter-spacing:.18em;
+  color:#d9d9d9;
+  text-shadow:0 1px 0 #000, 0 -1px 0 #ffffff30;
+}
+.brand small{display:block; font:400 .42em var(--body); letter-spacing:.3em; color:#999}
+.mic{display:grid; grid-template-columns:repeat(4,4px); gap:3px; margin-left:2vmin}
+.mic i{width:4px; height:4px; border-radius:50%; background:#0b0b0b; box-shadow:inset 0 1px 1px #000, 0 1px 0 #555}
+.top-left{display:flex; align-items:center}
+
+/* hot shoe with metal rails */
+.hotshoe{
+  position:absolute; left:50%; top:-1px; transform:translateX(-50%);
+  width:clamp(64px,15vmin,160px); height:42%;
+  background:linear-gradient(#cfcfcf,#7a7a7a 40%,#444);
+  border-radius:0 0 6px 6px;
+  box-shadow:inset 0 -2px 0 #222, 0 2px 3px #000a;
+}
+.hotshoe::before{
+  content:''; position:absolute; left:14%; right:14%; top:25%; bottom:25%;
+  background:#111; border-radius:2px;
+  box-shadow:inset 0 2px 3px #000;
+}
+.hotshoe::after{                    /* contacts */
+  content:''; position:absolute; left:40%; right:40%; top:42%; height:16%;
+  background:radial-gradient(circle,#d6b25a 30%,transparent 35%) 0 0/25% 100%;
+}
+
+.top-right{display:flex; align-items:flex-end; gap:2.6vmin; position:relative; height:100%}
+/* mode dial — sticks out above the body */
+.mode-dial{
+  align-self:flex-start; margin-top:calc(-1 * var(--knob));
+  width:clamp(44px,10vmin,96px); height:calc(var(--knob) + 40%);
+  border-radius:8px 8px 4px 4px;
+  background:
+    repeating-linear-gradient(90deg,#1a1a1a 0 3px,#5b5b5b 3px 5px,#1a1a1a 5px 7px),
+    #333;
+  box-shadow:inset 0 3px 0 #888, inset 0 -6px 8px #000, 0 2px 4px #000;
+  position:relative;
+}
+.mode-dial::after{
+  content:'M'; position:absolute; left:50%; top:3px; transform:translateX(-50%);
+  font:700 clamp(8px,1.6vmin,13px) var(--display); color:#fff;
+  background:#111; padding:0 4px; border-radius:2px;
+}
+/* shutter release — chrome ring + button */
+.shutter-wrap{
+  align-self:flex-start; margin-top:calc(-1 * var(--knob) * .7);
+  width:clamp(38px,8.5vmin,80px); aspect-ratio:1; border-radius:50%;
+  background:conic-gradient(from 30deg,#f2f2f2,#7a7a7a,#e0e0e0,#6c6c6c,#f2f2f2);
+  display:grid; place-items:center;
+  box-shadow:0 3px 5px #000a;
+}
+.shutter{
+  width:66%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 38% 32%, #6a6a6a, #202020 60%, #0d0d0d);
+  box-shadow:inset 0 2px 1px #888, inset 0 -3px 5px #000;
+  transition:transform .08s;
+}
+.shutter:active{transform:scale(.88)}
+.power{
+  display:flex; align-items:center; gap:6px; margin-bottom:18%;
+  font:600 clamp(7px,1.3vmin,11px) var(--body); color:#bbb; letter-spacing:.1em;
+}
+.led{width:7px; height:7px; border-radius:50%; background:#3a5d2b; box-shadow:inset 0 1px 1px #000}
+.led.on{background:#7cff5a; box-shadow:0 0 8px #7cff5a}
+
+/* ---- LCD ---- */
+.lcd-bezel{
+  grid-area:lcd; position:relative;
+  background:linear-gradient(#1a1a1a,#0e0e0e);
+  border-radius:clamp(8px, 2vmin, 18px);
+  padding:clamp(6px, 1.5vmin, 16px);
+  box-shadow:
+    0 0 0 1px #555,                /* thin metal edge */
+    0 0 0 3px #111,
+    inset 0 2px 4px #000;
+  min-width:0; min-height:0;
+}
+.lcd-glass{
+  position:relative; width:100%; height:100%;
+  background:#000; border-radius:4px; overflow:hidden;
+  box-shadow:inset 0 0 0 1px #000, inset 0 0 18px #000;
+}
+.lcd-glass::after{                 /* glass reflection */
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:5;
+  background:
+    linear-gradient(118deg, #ffffff16 0%, #ffffff08 28%, transparent 28.2%),
+    linear-gradient(0deg, #ffffff05, transparent 30%);
+}
+.lcd-label{
+  position:absolute; left:50%; bottom:calc(-1 * clamp(14px,2.6vmin,24px));
+  transform:translateX(-50%);
+  font:600 clamp(7px,1.3vmin,11px) var(--body); letter-spacing:.3em; color:#8a8a8a;
+}
+
+/* ---- controls ---- */
+.ctrl{
+  grid-area:ctrl;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3.4vmin;
+}
+.ctrl-row{display:flex; gap:calc(var(--btn) * .45)}
+.cwrap{display:flex; flex-direction:column; align-items:center; gap:4px}
+.cwrap span{font:600 clamp(7px,1.2vmin,11px) var(--body); letter-spacing:.12em; color:#9a9a9a}
+.cbtn{
+  width:var(--btn); aspect-ratio:1; border-radius:50%;
+  display:grid; place-items:center;
+  font:700 calc(var(--btn) * .28) var(--display); color:#eee;
+  background:radial-gradient(circle at 40% 30%, #5a5a5a, #2a2a2a 60%, #161616);
+  box-shadow:0 0 0 2px #0a0a0a, 0 0 0 3px #3a3a3a, inset 0 2px 1px #777, inset 0 -3px 4px #000;
+  transition:transform .08s, color .15s;
+}
+.cbtn:active{transform:scale(.9)}
+.cbtn.red{color:#ff5b5f}
+.cbtn:hover{color:#fff}
+.cbtn.red:hover{color:#ff8a8d}
+.cbtn svg{width:46%; height:46%}
+
+/* ridged control wheel + Set button */
+.dial{
+  position:relative; width:var(--dial); aspect-ratio:1; border-radius:50%;
+  background:
+    radial-gradient(circle, transparent 0 63%, #0000 63%),
+    repeating-conic-gradient(#3e3e3e 0 4deg, #1d1d1d 4deg 8deg);
+  box-shadow:0 0 0 2px #0a0a0a, 0 0 0 4px #4a4a4a, inset 0 3px 3px #888, inset 0 -4px 6px #000, 0 4px 8px #000a;
+  color:#eee;
+}
+.dial::before{                      /* smooth inner ring */
+  content:''; position:absolute; inset:9%; border-radius:50%;
+  background:radial-gradient(circle at 40% 30%, #4a4a4a, #222 70%);
+  box-shadow:inset 0 2px 1px #6a6a6a, inset 0 -3px 5px #000;
+}
+.dial button{
+  position:absolute; width:26%; height:26%; z-index:1;
+  display:grid; place-items:center;
+  font:700 calc(var(--dial) * .1) var(--display);
+  border-radius:50%; transition:color .15s;
+}
+.dial button:hover{color:var(--yellow)}
+.dial .set{
+  left:31%; top:31%; width:38%; height:38%;
+  font-size:calc(var(--dial)*.12);
+  background:radial-gradient(circle at 40% 30%, #6a6a6a, #2c2c2c 65%, #1a1a1a);
+  box-shadow:0 0 0 2px #0a0a0a, inset 0 2px 1px #888, inset 0 -3px 4px #000;
+}
+.dial .up{left:37%; top:9%} .dial .down{left:37%; bottom:9%}
+.dial .left{left:9%; top:37%} .dial .right{right:9%; top:37%}
+
+/* tripod-screw-style corner screws for detail */
+.screw{position:absolute; width:1.4vmin; height:1.4vmin; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#aaa,#444); box-shadow:0 1px 1px #000}
+.screw::after{content:''; position:absolute; left:15%; right:15%; top:45%; height:10%; background:#222}
+.screw.a{left:1.6vmin; bottom:1.6vmin} .screw.b{right:3.4vmin; bottom:1.6vmin}
+
+/* ---- PORTRAIT (phones): controls move under the screen ---- */
+@media (orientation: portrait){
+  :root{
+    --top-h: clamp(48px, 8.5vh, 84px);
+    --dial: min(30vw, 16vh);
+    --btn: calc(var(--dial) * .4);
+  }
+  .camera{
+    grid-template-columns: 1fr;
+    grid-template-rows: var(--top-h) 1fr auto;
+    grid-template-areas: "top" "lcd" "ctrl";
+    gap: 3.4vmin 0;
+    padding: 0 3.6vmin 4vmin;
+  }
+  .camera::after{display:none}
+  .lug{top:calc(var(--top-h) + 4vmin)}
+  .ctrl{flex-direction:row; justify-content:space-around; gap:2vmin; padding-top:2vmin}
+  .ctrl-row{flex-direction:column}
+  .mic{display:none}
+}
+
+/* =====================================================================
+   STAGE — fixed-size canvas scaled by JS to fit the LCD exactly
+   landscape: 1000 × 625   |   portrait: 600 × 960
+   ===================================================================== */
+.stage{
+  position:absolute; left:50%; top:50%;
+  width:1000px; height:625px;
+  transform-origin:center center;
+}
+.stage.portrait{width:600px; height:960px}
+
+.screen{
+  position:absolute; inset:0;
+  padding:16px;
+  opacity:0; visibility:hidden;
+  transition:opacity .4s ease, visibility .4s;
+  display:flex; flex-direction:column;
+}
+.screen.active{opacity:1; visibility:visible}
+
+.frame{
+  position:relative; flex:1; min-height:0;
+  border:2px solid var(--yellow);
+  padding:22px;
+  display:flex; flex-direction:column;
+}
+.frame.red{border-color:var(--red)}
+
+/* placeholder image — swap any .ph div for <img class="ph" src="..."> */
+.ph{
+  display:block; width:100%; height:100%; min-height:0;
+  object-fit:cover; position:relative;
+  background:
+    linear-gradient(135deg, transparent 49.3%, var(--ph-line) 49.5% 50.5%, transparent 50.7%),
+    linear-gradient(45deg,  transparent 49.3%, var(--ph-line) 49.5% 50.5%, transparent 50.7%),
+    var(--ph);
+}
+div.ph[data-label]::after{
+  content:attr(data-label);
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  font:500 11px var(--body); color:#bbb; background:#000a;
+  padding:2px 6px; white-space:nowrap; text-transform:uppercase; letter-spacing:.05em;
+}
+.sheet{
+  background:
+    repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 20%),
+    repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 12.5%),
+    linear-gradient(160deg,#6d6d6d,#3a3a3a 50%,#7c7c7c);
+  border:3px solid #fff; box-shadow:0 2px 8px #0008;
+}
+
+/* header: title + ← Menu → */
+.head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px}
+.title{font:700 32px var(--display); letter-spacing:.01em}
+.nav{display:flex; align-items:center; gap:10px}
+.circle{
+  width:26px; height:26px; border:1.5px solid #fff; border-radius:50%;
+  display:grid; place-items:center; font-size:14px; line-height:1;
+  transition:background .2s,color .2s;
+}
+.circle:hover{background:#fff;color:#000}
+.pill{
+  background:#fff; color:#000; font:700 14px var(--display);
+  padding:3px 10px; border-radius:4px;
+  outline:2px solid var(--red); outline-offset:1px;
+  display:inline-block; transition:transform .15s;
+}
+.pill.y{outline-color:var(--yellow)}
+.pill:hover{transform:translateY(-2px)}
+.label{font:700 24px var(--display)}
+.label.sm{font-size:13px; font-weight:500; text-align:center}
+
+/* ---------------- ENTRANCE ---------------- */
+#entrance .frame{align-items:center; justify-content:center}
+.logo{display:flex; align-items:center; gap:14px; transition:transform .3s}
+.logo:hover{transform:scale(1.04)}
+.logo-left{display:flex; flex-direction:column; align-items:center; gap:14px}
+.logo-lili{font:700 110px/.9 var(--display); color:#fff}
+.logo-cam{width:150px; height:122px; color:var(--yellow)}
+.logo-garland{writing-mode:vertical-rl; font:700 118px/1 var(--pixel); color:var(--yellow)}
+.hint{
+  position:absolute; bottom:18px; left:0; right:0; text-align:center;
+  font:400 13px var(--pixel); color:var(--yellow);
+  animation:blink 1.4s steps(2) infinite;
+}
+@keyframes blink{50%{opacity:.15}}
+
+/* ---------------- MENU (camera settings screen) ---------------- */
+#menu{padding:34px 40px 20px; gap:14px}
+.mrow{display:flex; gap:12px; flex:1}
+.cell{
+  flex:1; background:#fff; color:#000; border-radius:3px;
+  display:flex; align-items:center; justify-content:center;
+  font:700 34px var(--display); white-space:nowrap; overflow:hidden;
+}
+.cell.link{color:var(--red); transition:background .15s,color .15s}
+.cell.link:hover{background:var(--red); color:#fff}
+.cell.w2{flex:2.2} .cell.w3{flex:3.2} .cell.w7{flex:7}
+.cell small{font-size:.75em}
+.cell .box{display:inline-block; width:.7em; height:.7em; border:3px solid #000; margin-left:.3em}
+.menu-brand{text-align:center; font:700 30px var(--display); padding-top:4px}
+
+/* ---------------- GHOST STORY ---------------- */
+.ghost{flex:1; min-height:0; display:grid; grid-template-columns:1.15fr .6fr .6fr; gap:20px}
+.ghost-left{display:flex; flex-direction:column; gap:16px; min-height:0}
+.storyboard{background:#f3eedc; padding:4%; flex:0 0 56%; display:flex; flex-direction:column; gap:6px}
+.storyboard h4{font:italic 400 16px Georgia,serif; color:#4b4b2b; letter-spacing:.1em}
+.sb-grid{flex:1; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:1fr 1fr; gap:3px}
+.blurb{font:500 16px/1.45 var(--body); max-width:30ch}
+.col{display:flex; flex-direction:column; gap:12px; min-height:0}
+.col .ph{flex:1}
+.col.offset{padding:20px 0 90px}
+
+/* ---------------- STREET ---------------- */
+.street{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr 1.1fr; gap:24px}
+.fw{background:#fff; padding:5%; display:flex; flex-direction:column; gap:5%; flex:1; min-height:0}
+.fw .ph{flex:1}
+.final,.design{display:flex; flex-direction:column; gap:8px; min-height:0}
+.design{padding-top:20px}
+.sheets{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr 1fr auto; gap:8px 12px; min-height:0}
+
+/* ---------------- EMULATION ---------------- */
+.emu{position:relative; flex:1; min-height:0}
+.emu > *{position:absolute}
+.emu .s1{left:0;   top:4%;  width:17%; height:38%; transform:rotate(-4deg)}
+.emu .s2{left:20%; top:6%;  width:17%; height:38%; transform:rotate(3deg)}
+.emu .s3{left:2%;  top:52%; width:17%; height:40%; transform:rotate(6deg)}
+.emu .first{left:17%; top:-3%; font:500 14px var(--display); transform:rotate(-8deg)}
+.emu .paint{left:44%; top:2%; width:22%; height:44%}
+.emu .recreate{left:72%; top:40%; width:22%; height:58%}
+.emu .text{left:27%; top:56%; width:26%; font:500 14px/1.45 var(--body)}
+.emu svg{pointer-events:none}
+.emu .a1{left:66%; top:0; width:16%; height:42%}
+.emu .a2{left:53%; top:52%; width:18%; height:44%}
+
+/* ---------------- ABOUT ---------------- */
+.about{flex:1; min-height:0; display:grid; grid-template-columns:.95fr 1.6fr; gap:28px}
+.about p{font:400 17px/1.6 var(--body); align-self:center}
+.about-foot{font:700 32px var(--display); margin-top:14px}
+.rowb{display:flex; gap:10px; align-items:center}
+.hello{font:400 11px var(--pixel); color:#ddd}
+
+/* ---------------- ME / GALLERY ---------------- */
+.me{
+  flex:1; min-height:0; display:grid; gap:14px 20px;
+  grid-template-columns:1fr 46px 1fr 46px 1fr;
+  grid-template-rows:1fr 1fr;
+  grid-template-areas:"p1 l p3 g p5" "p2 l p4 g p6";
+}
+.me .p1{grid-area:p1}.me .p2{grid-area:p2}.me .p3{grid-area:p3}
+.me .p4{grid-area:p4}.me .p5{grid-area:p5}.me .p6{grid-area:p6}
+.letters{display:flex; flex-direction:column; justify-content:space-around; align-items:center; font:700 28px var(--pixel)}
+.letters.l{grid-area:l} .letters.g{grid-area:g; justify-content:space-between}
+
+/* ---------------- CONTACT ---------------- */
+.contact{flex:1; min-height:0; display:grid; grid-template-columns:1fr 2fr 1fr}
+.cams{position:relative; color:var(--yellow)}
+.cams svg{position:absolute; width:46px; height:38px}
+.quote{align-self:center; text-align:center; font:500 20px/1.6 var(--body); max-width:34ch; margin:auto}
+.cfoot{display:flex; justify-content:space-between; align-items:flex-end; font:500 14px var(--body)}
+.cfoot a{display:block} .cfoot a:hover{color:var(--yellow)}
+.sig{font:700 15px var(--display)}
+
+/* ---------------- RESUME ---------------- */
+#resume{padding:16px}
+.paper{
+  flex:1; min-height:0; background:#fff; color:#222;
+  padding:28px 34px; display:grid; grid-template-columns:1fr 2fr;
+  grid-template-rows:auto 1fr auto; gap:16px 26px;
+}
+.paper header{grid-column:1/-1; display:flex; align-items:center; gap:16px; border-bottom:1px solid #ccc; padding-bottom:12px}
+.mono{width:54px; height:54px; border-radius:50%; border:1px solid #999; display:grid; place-items:center; font:16px Georgia,serif; background:#eef6f8}
+.paper h2{font:500 26px var(--body)}
+.paper h3{font:700 11px var(--body); letter-spacing:.2em; text-transform:uppercase; margin:10px 0 4px; color:#555}
+.paper p,.paper li{font:400 14px/1.5 var(--body); color:#444}
+.paper ul{padding-left:16px}
+.paper aside{background:#eef6f8; padding:6px 14px}
+.paper .actions{grid-column:1/-1; display:flex; gap:10px; justify-content:flex-end}
+.paper .pill{outline-color:#111}
+
+/* =====================================================================
+   PORTRAIT STAGE LAYOUTS (600 × 960)
+   ===================================================================== */
+.portrait .logo-lili{font-size:84px}
+.portrait .logo-cam{width:118px; height:96px}
+.portrait .logo-garland{font-size:92px}
+
+.portrait #menu{padding:40px 24px 24px; gap:16px}
+.portrait .cell{font-size:28px}
+
+.portrait .ghost{grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr}
+.portrait .ghost-left{grid-column:1/-1}
+.portrait .storyboard{flex-basis:auto; height:240px}
+.portrait .blurb{max-width:none}
+.portrait .col.offset{padding:30px 0 30px}
+
+.portrait .street{grid-template-columns:1fr 1fr; grid-template-rows:1.1fr 1fr}
+.portrait .sheets{grid-column:1/-1}
+
+.portrait .emu .s1{left:0;  top:2%; width:30%; height:25%}
+.portrait .emu .s2{left:35%;top:3%; width:30%; height:25%}
+.portrait .emu .s3{left:70%;top:2%; width:30%; height:25%}
+.portrait .emu .first{left:28%; top:-2%}
+.portrait .emu .paint{left:0; top:33%; width:46%; height:28%}
+.portrait .emu .text{left:52%; top:36%; width:48%; font-size:16px}
+.portrait .emu .recreate{left:27%; top:65%; width:46%; height:35%}
+.portrait .emu .a1{left:52%; top:52%; width:22%; height:16%}
+.portrait .emu .a2{display:none}
+
+.portrait .about{grid-template-columns:1fr; grid-template-rows:1.2fr auto}
+.portrait .about p{font-size:17px}
+.portrait .about-foot{font-size:30px}
+
+.portrait .me{
+  grid-template-columns:1fr 46px 1fr;
+  grid-template-rows:repeat(4,1fr);
+  grid-template-areas:"p1 l p3" "p2 l p4" "p5 g p6" "p5 g p6";
+}
+.portrait .letters{font-size:24px}
+
+.portrait .contact{grid-template-columns:1fr; grid-template-rows:110px 1fr}
+.portrait .quote{font-size:22px}
+
+.portrait .paper{grid-template-columns:1fr; grid-template-rows:auto auto 1fr auto; padding:28px}
+.portrait .title{font-size:30px}
+
+/* =====================================================================
+   FLASH (covers the whole page)
+   ===================================================================== */
+#flash{position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:50}
+#flash.on{animation:flash .9s ease-out forwards}
+@keyframes flash{0%{opacity:0} 8%{opacity:1} 45%{opacity:1} 100%{opacity:0}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cam" viewBox="0 0 64 52">
+    <path d="M6 14h12l5-8h18l5 8h12a2 2 0 0 1 2 2v28a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V16a2 2 0 0 1 2-2z"
+          fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="32" cy="30" r="10" fill="none" stroke="currentColor" stroke-width="3"/>
+  </symbol>
+</svg>
+
+<main class="camera">
+
+  <span class="lug l"></span><span class="lug r"></span>
+  <span class="screw a"></span><span class="screw b"></span>
+
+  <!-- ================= TOP OF CAMERA ================= -->
+  <div class="top">
+    <div class="top-left">
+      <span class="brand">GARLAND<small>EOS · LILI</small></span>
+      <span class="mic"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <span class="hotshoe"></span>
+    <div class="top-right">
+      <span class="power"><span class="led" id="led"></span>ON</span>
+      <span class="mode-dial" aria-hidden="true"></span>
+      <span class="shutter-wrap"><button class="shutter" id="shutterBtn" aria-label="Shutter"></button></span>
+    </div>
+  </div>
+
+  <!-- ================= LCD SCREEN ================= -->
+  <div class="lcd-bezel">
+    <div class="lcd-glass" id="glass">
+      <div class="stage" id="stage">
+
+        <!-- D0 ENTRANCE -->
+        <section class="screen" id="entrance">
+          <div class="frame">
+            <button class="logo" id="logoBtn" aria-label="Open the camera">
+              <span class="logo-left">
+                <span class="logo-lili">LILI</span>
+                <svg class="logo-cam"><use href="#cam"/></svg>
+              </span>
+              <span class="logo-garland">GARLAND</span>
+            </button>
+            <p class="hint">press the shutter</p>
+          </div>
+        </section>
+
+        <!-- D1 MENU (camera settings) -->
+        <section class="screen" id="menu">
+          <div class="mrow">
+            <div class="cell">M</div>
+            <a class="cell link w2" href="#street">Project</a>
+            <div class="cell w2">1/100</div>
+            <a class="cell w2" href="#entrance">Menu</a>
+          </div>
+          <div class="mrow">
+            <div class="cell w7"><small>-3..2..1..0..1..2..3+</small></div>
+            <a class="cell link w3" href="#ghost">Project</a>
+          </div>
+          <div class="mrow">
+            <div class="cell">AWB</div>
+            <a class="cell link w3" href="#contact">Contact</a>
+            <div class="cell">&#9707;</div>
+            <div class="cell">ISO</div>
+          </div>
+          <div class="mrow">
+            <div class="cell">AF<span class="box"></span></div>
+            <a class="cell link w2" href="#emulation">Project</a>
+            <div class="cell">22</div>
+            <div class="cell w2">Auto</div>
+          </div>
+          <div class="mrow">
+            <div class="cell w7"><small>Exposure comp./AEB Setting</small></div>
+          </div>
+          <div class="menu-brand">Garland</div>
+        </section>
+
+        <!-- D2 GHOST STORY -->
+        <section class="screen" id="ghost">
+          <div class="frame">
+            <div class="head">
+              <h1 class="title">Ghost Story</h1>
+              <nav class="nav">
+                <a class="circle" href="#menu">&larr;</a>
+                <a class="pill y" href="#menu">Menu</a>
+                <a class="circle" href="#street">&rarr;</a>
+              </nav>
+            </div>
+            <div class="ghost">
+              <div class="ghost-left">
+                <div class="storyboard">
+                  <h4>STORYBOARD</h4>
+                  <div class="sb-grid">
+                    <div class="ph"></div><div class="ph"></div><div class="ph"></div>
+                    <div class="ph"></div><div class="ph"></div><div class="ph"></div>
+                    <div class="ph"></div><div class="ph"></div><div class="ph"></div>
+                    <div class="ph"></div><div class="ph"></div><div class="ph"></div>
+                  </div>
+                </div>
+                <p class="blurb">This project was created to tell the short story of a runner being met by a spooky ghost on a run in the woods…</p>
+              </div>
+              <div class="col">
+                <div class="ph" data-label="ghost 1"></div>
+                <div class="ph" data-label="ghost 2"></div>
+                <div class="ph" data-label="ghost 3"></div>
+              </div>
+              <div class="col offset">
+                <div class="ph" data-label="ghost 4"></div>
+                <div class="ph" data-label="ghost 5"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- D3 STREET PHOTOGRAPHY -->
+        <section class="screen" id="street">
+          <div class="frame red">
+            <div class="head">
+              <h1 class="title">Street Photography</h1>
+              <nav class="nav">
+                <a class="circle" href="#ghost">&larr;</a>
+                <a class="pill" href="#menu">Menu</a>
+                <a class="circle" href="#emulation">&rarr;</a>
+              </nav>
+            </div>
+            <div class="street">
+              <div class="final">
+                <div class="fw">
+                  <div class="ph" data-label="final 1"></div>
+                  <div class="ph" data-label="final 2"></div>
+                </div>
+                <span class="label">Final</span>
+              </div>
+              <div class="design">
+                <span class="label" style="text-align:center">Design</span>
+                <div class="fw">
+                  <div class="ph" data-label="design 1"></div>
+                  <div class="ph" data-label="design 2"></div>
+                </div>
+              </div>
+              <div class="sheets">
+                <span></span><span class="label sm">Photos</span>
+                <div class="ph sheet"></div><div class="ph sheet"></div>
+                <div class="ph sheet"></div><div class="ph sheet"></div>
+                <span class="label sm">Concept</span><span></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- D4 EMULATION -->
+        <section class="screen" id="emulation">
+          <div class="frame">
+            <div class="head">
+              <h1 class="title">Emulation</h1>
+              <nav class="nav">
+                <a class="circle" href="#street">&larr;</a>
+                <a class="pill y" href="#menu">Menu</a>
+                <a class="circle" href="#about">&rarr;</a>
+              </nav>
+            </div>
+            <div class="emu">
+              <div class="ph sheet s1"></div>
+              <span class="first">First Look</span>
+              <div class="ph sheet s2"></div>
+              <div class="ph sheet s3"></div>
+              <div class="ph paint" data-label="original painting"></div>
+              <div class="ph recreate" data-label="recreation"></div>
+              <p class="text">This project recreates a historic painting with modern inspiration of a student athlete. She is glaring into the unknowns of her future…</p>
+              <svg class="a1" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5">
+                <path d="M5 15 C60 10, 90 40, 60 60 C40 75, 50 90, 85 95"/>
+              </svg>
+              <svg class="a2" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5">
+                <path d="M20 5 C60 15, 70 40, 30 50 C5 60, 30 90, 95 92"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- D5 ABOUT -->
+        <section class="screen" id="about">
+          <div class="frame red">
+            <div class="head">
+              <div class="rowb">
+                <a class="pill" href="https://instagram.com/" target="_blank" rel="noopener">Insta</a>
+                <a class="pill y" href="#me">Gallery</a>
+                <span class="hello">&#8630; hello hi!</span>
+              </div>
+              <a class="pill" href="#menu">Menu</a>
+            </div>
+            <div class="about">
+              <div class="ph" data-label="portrait"></div>
+              <p>Lili is an Arizona based photographer currently completing her undergraduate (Fine Arts, Photography, Minor Journalism) at the University of Southern Indiana. She is also a student athlete at the University (swimmer). Lili is very passionate about her craft and works towards capturing the voices of those who normally go unheard. She hopes to one day pursue a career in photo journalism.</p>
+            </div>
+            <div class="about-foot">Meet the Photographer</div>
+          </div>
+        </section>
+
+        <!-- ME / GALLERY -->
+        <section class="screen" id="me">
+          <div class="frame">
+            <div class="head">
+              <span class="title" style="font-size:20px">Gallery</span>
+              <nav class="nav">
+                <a class="circle" href="#about">&larr;</a>
+                <a class="pill y" href="#menu">Menu</a>
+              </nav>
+            </div>
+            <div class="me">
+              <div class="ph p1" data-label="me 1"></div>
+              <div class="ph p2" data-label="me 2"></div>
+              <div class="letters l"><span>L</span><span>I</span><span>L</span><span>I</span></div>
+              <div class="ph p3" data-label="me 3"></div>
+              <div class="ph p4" data-label="me 4"></div>
+              <div class="letters g"><span>G</span><span>A</span><span>R</span><span>L</span><span>A</span><span>N</span><span>D</span></div>
+              <div class="ph p5" data-label="me 5"></div>
+              <div class="ph p6" data-label="me 6"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- D6 CONTACT -->
+        <section class="screen" id="contact">
+          <div class="frame red">
+            <div class="head">
+              <h1 class="title">Contact</h1>
+              <nav class="nav">
+                <a class="pill" href="#menu">Menu</a>
+                <a class="pill y" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+                <a class="pill" href="#resume">Resume</a>
+              </nav>
+            </div>
+            <div class="contact">
+              <div class="cams">
+                <svg style="left:4%;top:4%"><use href="#cam"/></svg>
+                <svg style="left:34%;top:34%;transform:rotate(-12deg)"><use href="#cam"/></svg>
+                <svg style="left:8%;top:66%;transform:rotate(-8deg)"><use href="#cam"/></svg>
+              </div>
+              <p class="quote">“The aim of an artist is not to resolve a question irrefutably, but to compel one to love life in all its manifestations, and these are inexhaustible.”</p>
+            </div>
+            <div class="cfoot">
+              <div>
+                <a href="tel:6022450989">&#9990; 602-245-0989</a>
+                <a href="mailto:ligarland7@gmail.com">&#9993; ligarland7@gmail.com</a>
+              </div>
+              <span class="sig">LILI GARLAND</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESUME -->
+        <section class="screen" id="resume">
+          <div class="paper">
+            <header>
+              <div class="mono">LG</div>
+              <div><h2>Lili Garland</h2><p>Student · Photographer</p></div>
+            </header>
+            <aside>
+              <h3>Contact</h3>
+              <p>602-245-0989<br>ligarland7@gmail.com</p>
+              <h3>Skills</h3>
+              <ul><li>Photography</li><li>Photo editing</li><li>Storyboarding</li><li>Journalism</li></ul>
+            </aside>
+            <div>
+              <h3>Summary</h3>
+              <p>Replace this with your summary.</p>
+              <h3>Education</h3>
+              <p>University of Southern Indiana — BFA Photography, Minor Journalism</p>
+              <h3>Experience</h3>
+              <ul><li>Position — Organization (Year)</li><li>Position — Organization (Year)</li></ul>
+              <h3>Volunteer</h3>
+              <ul><li>Role — Organization</li></ul>
+            </div>
+            <div class="actions">
+              <a class="pill" href="#contact">&larr; Back</a>
+              <a class="pill" href="resume.pdf" target="_blank">Download PDF</a>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+    <span class="lcd-label">GARLAND</span>
+  </div>
+
+  <!-- ================= CAMERA BUTTONS ================= -->
+  <div class="ctrl">
+    <div class="ctrl-row">
+      <div class="cwrap">
+        <a class="cbtn" href="#me" aria-label="Gallery" title="Gallery">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </a><span>PLAY</span>
+      </div>
+      <div class="cwrap">
+        <a class="cbtn" href="#entrance" aria-label="Power off" title="Power off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+        </a><span>OFF</span>
+      </div>
+    </div>
+    <div class="dial">
+      <button class="up"    data-go="menu"    aria-label="Menu">&#9650;</button>
+      <button class="left"  data-step="-1"    aria-label="Previous">&#9664;</button>
+      <button class="set"   data-go="menu"    aria-label="Set">SET</button>
+      <button class="right" data-step="1"     aria-label="Next">&#9654;</button>
+      <button class="down"  data-go="contact" aria-label="Contact">&#9660;</button>
+    </div>
+    <div class="ctrl-row">
+      <div class="cwrap">
+        <a class="cbtn red" href="#menu" title="Menu">MENU</a><span>MENU</span>
+      </div>
+      <div class="cwrap">
+        <a class="cbtn red" href="#about" title="About">INFO</a><span>INFO.</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="flash" aria-hidden="true"></div>
+
+<script>
+  const stage   = document.getElementById('stage');
+  const glass   = document.getElementById('glass');
+  const flash   = document.getElementById('flash');
+  const screens = [...stage.querySelectorAll('.screen')];
+  const order   = ['ghost','street','emulation','about','me','contact','resume'];
+  let current   = 'entrance';
+
+  /* ---- scale the fixed stage to fit the LCD (any screen size) ---- */
+  function fit(){
+    const w = glass.clientWidth, h = glass.clientHeight;
+    const portrait = w / h < 0.9;
+    stage.classList.toggle('portrait', portrait);
+    const sw = portrait ? 600 : 1000, sh = portrait ? 960 : 625;
+    const s = Math.min(w / sw, h / sh);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  new ResizeObserver(fit).observe(glass);
+  fit();
+
+  /* ---- routing (hash = page, so GitHub Pages + back button work) ---- */
+  function show(id){
+    if(!document.getElementById(id) || !stage.contains(document.getElementById(id))) id = 'entrance';
+    current = id;
+    screens.forEach(s => s.classList.toggle('active', s.id === id));
+    document.getElementById('led').classList.toggle('on', id !== 'entrance');
+  }
+  const go = id => { location.hash = id; };
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1) || 'entrance');
+
+  /* ---- shutter: flash, and from the entrance open the camera ---- */
+  function shoot(){
+    flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+    if(current === 'entrance') setTimeout(() => go('menu'), 380);
+  }
+  document.getElementById('shutterBtn').addEventListener('click', shoot);
+  document.getElementById('logoBtn').addEventListener('click', shoot);
+
+  /* ---- dial ---- */
+  function step(dir){
+    if(current === 'entrance') return shoot();
+    let i = order.indexOf(current);
+    if(i === -1) i = dir > 0 ? -1 : order.length;
+    i += dir;
+    go(i < 0 || i >= order.length ? 'menu' : order[i]);
+  }
+  document.querySelectorAll('.dial button').forEach(b => b.addEventListener('click', () => {
+    if(current === 'entrance') return shoot();
+    b.dataset.step ? step(+b.dataset.step) : go(b.dataset.go);
+  }));
+
+  /* ---- keyboard + swipe ---- */
+  addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight') step(1);
+    else if(e.key === 'ArrowLeft') step(-1);
+    else if(e.key === 'Escape') go('menu');
+    else if(e.key === 'Enter' || e.key === ' ') { if(current === 'entrance'){ e.preventDefault(); shoot(); } }
+  });
+  let x0 = null;
+  glass.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive:true});
+  glass.addEventListener('touchend', e => {
+    if(x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if(Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+  });
+</script>
+</body>
+</html>
